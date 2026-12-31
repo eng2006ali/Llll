@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>رحلتنا ✨</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#050a1f;font-family:Amiri,"Geeza Pro",serif;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#msg{position:fixed;bottom:12%;width:100%;text-align:center;padding:0 18px;font-size:22px;text-shadow:0 0 12px #7fb4ff;pointer-events:none}
+#btn{position:fixed;bottom:calc(3% + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font:700 19px Amiri,serif;color:#1a1030;background:#ffd98a;border:0;border-radius:30px;padding:8px 30px;box-shadow:0 0 24px #ffd98a99;display:none}
+#card{position:fixed;left:5%;right:5%;top:calc(4% + env(safe-area-inset-top));bottom:13%;max-width:520px;margin:auto;background:#0b1438cc;border:1px solid #9fc0ff55;border-radius:22px;padding:20px 16px;overflow-y:auto;text-align:center;font-size:19px;line-height:2;opacity:0;visibility:hidden;transform:translateY(40px);transition:opacity 1s,transform 1s,visibility 1s}
+#card.on{opacity:1;visibility:visible;transform:none}#card p{margin-bottom:10px}#card span{opacity:0;transition:opacity .8s}#card span.v{opacity:1}
+</style></head><body><canvas id="c"></canvas><div id="card"></div><div id="msg">وصلتج نجمة… دوسي على الشاشة ✨</div><button id="btn"></button>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),card=$('card'),msg=$('msg'),btn=$('btn');
+const TEXT=[
+"إلى حبيبتي بالعالم الماضي و العام الجديد و كل الاعوام القادمة اتمنى يكون هذا العام شاهد على نجاحج وعلى ضحكتج وعلى ايام نعيشها سوة عسى يضل هذا الدفئ بيننا، مع أن الايام الي جمعتنا احسها قليلة و مشوارنا هسه يلا بدأ اول خطواته بس والله احس هاي البداية جانت احلى شي صار الي و عوضتني عن هواي شغلات و جودج بحياتي انطى للايام طعم ثاني و صرتي انت الشخص الي اتمنى اول شخص ابدي وياه كل سنة جديدة ، صح صارت هواي شغلات و سوء فهم بيننا و خلافات و احس إن ما عشنا كل المواسم و الذكريات سوة بس احساسي يكول إن الايام الجاية احلى بهواي و نبني علاقة كلها مودة و راحة بال و ضحك و ببداية هاي السنة اتمنى من الله تعالى يبعد عنج و عني كل شي سلبي و يضرج او يضر علاقتنا عسى هاي السنة تكون بداية خير و توفيق عليج و علينا و تكون سنة ٢٠٢٦ سنة للنسيان و نبدي بداية جديدة بالسنة الجديدة و بداية عمر طويل نعيشه سوة بنفس الحب و الصفاء",
+"و احب اكلج كل عام وانت بخير يارب متشوفين شر",
+"وكل عام واحنا سوة و اتمنى كل عام نتقرب لبعض اكثر من الي قبله و سنة سعيدة عليج",
+"احبج هواي بطتي 💞🫂"];
+const song=new Audio('song.mp3');song.loop=true;
+let W,H,stage=0,dots=[],bits=[],lamps=[],words=[],wi=0,wt=0,opened=0,fw=0;
+function sprite(col){const s=document.createElement('canvas');s.width=s.height=32;const q=s.getContext('2d'),g=q.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,32,32);return s}
+const SP=['#ffd98a','#ff6fa5','#7fb4ff','#c99bff'].map(sprite);
+const stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),s:2+Math.random()*5,p:Math.random()*7}));
+function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)}
+size();addEventListener('resize',()=>{size();if(cur&&dots.length)form(...cur)});
+let cur=null;
+function form(text,col){cur=[text,col];const o=document.createElement('canvas');o.width=W;o.height=160;const q=o.getContext('2d');q.direction='rtl';q.textAlign='center';q.textBaseline='middle';
+ let f=90;do{q.font=`bold ${f}px serif`;f-=4}while(q.measureText(text).width>W*.9);q.fillStyle='#fff';q.fillText(text,W/2,80);
+ const d=q.getImageData(0,0,o.width,160).data,pts=[];for(let j=0;j<160;j+=3)for(let i=0;i<o.width;i+=3)if(d[(j*o.width+i)*4+3]>140)pts.push([i,H*.4+j-80]);
+ const step=Math.max(1,pts.length/900),n=Math.min(900,pts.length);
+ dots=Array.from({length:n},(_,k)=>{const p=pts[Math.floor(k*step)],old=dots[k];return{x:old?old.x:Math.random()*W,y:old?old.y:Math.random()*H,tx:p[0],ty:p[1],c:col,v:.04+Math.random()*.05}})}
+function burst(px,py,col,heart){for(let k=0;k<60;k++){const a=k/60*6.283,v=.05+Math.random()*.15;
+ let vx=Math.cos(a)*v,vy=Math.sin(a)*v;if(heart){vx=Math.sin(a)**3*.17;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.011}
+ bits.push({x:px,y:py,vx,vy,a:1,c:col})}}
+const days=Math.floor((Date.now()-new Date(2023,6,1))/864e5).toLocaleString('ar-IQ');
+const INTRO=[['١ / ٧ / ٢٠٢٣',0,'يوم بدت حكايتنا'],[days+' يوم',2,'وكل يوم بيهم إلج'],['بطتي',1,'وبعدني أحبج']];
+function intro(i){if(stage!==1)return;if(i>=INTRO.length)return lanterns();const[a,b,m]=INTRO[i];form(a,b);msg.textContent=m;setTimeout(()=>intro(i+1),3600)}
+const WHY=['ضحكتج تنور يومي','جودج انطى للأيام طعم ثاني','عوضتيني عن هواي شغلات','وياج ألكه راحة بالي','أريد كل سنة أبديها وياج'];
+function lanterns(){stage=2;dots=[];msg.textContent='طيّري الفوانيس… دوسي على كل واحد 🏮';
+ lamps=WHY.map((t,i)=>({x:(i%3+.5)/3+(i>2?.17:0),y:.25+(i>2?.25:0),rise:1,t,open:0,p:i*1.7}))}
+let hold=0;['pointerdown','touchmove','wheel'].forEach(n=>card.addEventListener(n,()=>hold=Date.now()+4000,{passive:true}));
+function letter(){stage=3;btn.style.display='none';msg.textContent='';card.classList.add('on');
+ TEXT.forEach(t=>{const p=document.createElement('p');t.split(' ').forEach(w=>{const s=document.createElement('span');s.textContent=w;p.append(s,' ');words.push(s)});card.append(p)})}
+function finale(){stage=4;btn.style.display='none';card.classList.remove('on');let n=0;
+ const seq=['٣','٢','١','٢٠٢٧','أحبج'];(function step(){form(seq[n],n<3?2:n==3?0:1);n++;if(n<seq.length)setTimeout(step,n<4?1100:4000);if(n==4){stage=5;msg.textContent='كل عام واحنا سوة يا بطتي 💞'}if(n==5){btn.textContent='↻ من جديد';btn.style.display='block'}})()}
+btn.onclick=()=>stage===2?letter():stage===3?finale():location.reload();
+addEventListener('click',e=>{if(e.target===btn||e.target.closest('#card'))return;
+ if(song.paused)song.play().catch(()=>{});
+ if(stage===0){stage=1;intro(0);return}
+ if(stage===2){const l=lamps.find(l=>Math.hypot(l.px-e.clientX,l.py-e.clientY)<48);if(l){msg.textContent=l.t;burst(l.px,l.py,0,true);if(!l.open){l.open=1;if(++opened===5){btn.textContent='اقري رسالتي 💌';btn.style.display='block'}}return}}
+ burst(e.clientX,e.clientY,1,true)});
+btn.addEventListener('click',()=>{if(song.paused)song.play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)song.pause();else if(stage>0)song.play().catch(()=>{})});
+function dot(s,px,py,r){x.drawImage(SP[s],px-r,py-r,r*2,r*2)}
+let last=0,shoot={a:0};
+function loop(t){const dt=Math.min(t-last||16,50),k=dt/16.67;last=t;
+ x.globalCompositeOperation='source-over';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#030716');g.addColorStop(1,'#1d1648');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#fff3c8';x.shadowColor='#ffe9a0';x.shadowBlur=30;x.beginPath();x.arc(W*.16,H*.09,24,0,7);x.fill();x.shadowBlur=0;
+ x.globalCompositeOperation='lighter';
+ stars.forEach(s=>{x.globalAlpha=.5+.5*Math.sin(t/700+s.p);dot(2,s.x*W,s.y*H,s.s)});
+ if(!shoot.a&&Math.random()<.008)shoot={x:W*(.4+Math.random()*.6),y:Math.random()*H*.3,a:1};
+ if(shoot.a){shoot.x-=6*k;shoot.y+=3*k;shoot.a=Math.max(0,shoot.a-.02*k);for(let i=0;i<14;i++){x.globalAlpha=shoot.a*(1-i/14);dot(2,shoot.x+i*7,shoot.y-i*3.5,5)}}
+ x.globalAlpha=1;
+ lamps.forEach(l=>{if(stage!==2)return;l.rise*=Math.pow(.97,k);l.px=l.x*W+Math.sin(t/900+l.p)*9;l.py=(l.y+l.rise)*H+Math.sin(t/600+l.p)*7;
+  dot(0,l.px,l.py,l.open?75:55);x.globalCompositeOperation='source-over';x.fillStyle=l.open?'#ff7a9c':'#ff9d3c';x.beginPath();x.moveTo(l.px-18,l.py-28);x.quadraticCurveTo(l.px,l.py-40,l.px+18,l.py-28);x.lineTo(l.px+25,l.py+12);x.lineTo(l.px+14,l.py+28);x.lineTo(l.px-14,l.py+28);x.lineTo(l.px-25,l.py+12);x.closePath();x.fill();x.globalCompositeOperation='lighter';dot(0,l.px,l.py+14,20)});
+ dots.forEach(d=>{const e=1-Math.pow(1-d.v,k);d.x+=(d.tx-d.x)*e;d.y+=(d.ty-d.y)*e;dot(d.c,d.x+Math.sin(t/400+d.ty)*.8,d.y,3.6)});
+ bits.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=.000035*dt;b.a-=.0007*dt;if(b.a>0){x.globalAlpha=b.a;dot(b.c,b.x,b.y,5)}});x.globalAlpha=1;bits=bits.filter(b=>b.a>0);
+ if(stage===3&&wi<words.length&&(wt+=dt)>260){wt=0;const s=words[wi++];s.classList.add('v');const o=s.getBoundingClientRect().bottom-card.getBoundingClientRect().bottom+20;if(o>0&&Date.now()>hold)card.scrollTop+=o;
+  if(wi===words.length){btn.textContent='مفاجأة أخيرة 🎆';btn.style.display='block'}}
+ if(stage===5&&t>fw){fw=t+650;burst(W*(.15+Math.random()*.7),H*(.12+Math.random()*.6),Math.random()*4|0,Math.random()<.4)}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
